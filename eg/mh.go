@@ -60,6 +60,7 @@ func (mh *mhtag) Load(eng *vu.Engine) error {
 	// This creates the assets referenced by the models below.
 	eng.ImportAssets("pbrC.shd", "pbrT.shd")       // shaders
 	eng.ImportAssets("monkey0.glb", "monkey1.glb") // models
+	eng.ImportAssets("uv_grid.png")                // texture
 
 	// The scene holds the cameras and lighting information
 	// and acts as the root for all models added to the scene.
@@ -82,8 +83,16 @@ func (mh *mhtag) Load(eng *vu.Engine) error {
 	// The texture matches the shader "color" sampler.
 	mh2 := mh.scene.AddModel("shd:pbrT", "msh:monkey1", "tex:color:monkey1", "mat:monkey1")
 	mh2.SetAt(+1.5, 0, -5).SetMetallicRoughness(false, 0.3)
+
+	// use color texture and fixed metallic:roughness values.
+	// The texture matches the shader "color" sampler.
+	cube := mh.scene.AddModel("shd:pbrT", "msh:cube", "tex:color:uv_grid")
+	cube.SetAt(0, -1.5, -5).SetMetallicRoughness(false, 0.3)
 	return nil
 }
+
+// Loaded is called when asset loading is complete.
+func (mh *mhtag) Loaded(eng *vu.Engine) {}
 
 // FrameUpdate is the pre render frame engine callback
 func (mh *mhtag) FrameUpdate(eng *vu.Engine, in *vu.Input, delta time.Duration, interpolate float64) {

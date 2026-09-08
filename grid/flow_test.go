@@ -60,9 +60,6 @@ func TestFlow(t *testing.T) {
 	})
 }
 
-// ============================================================================
-// utility methods
-
 // dumpCosts dumps the gridmap where 0,0 is the bottom left corner and
 // size, size is the top right corner.
 func dumpCosts(f *Flow) {
@@ -79,16 +76,19 @@ func dumpCosts(f *Flow) {
 
 // Check flow field creation efficiency.
 // Run "go test -bench Flow" to get something like:
-// BenchmarkFlowEmpty7-16            536806              2164 ns/op
-// BenchmarkFlowEmpty63-16             4651            259793 ns/op
+// BenchmarkFlowEmpty7-16            633894              1883 ns/op
+// BenchmarkFlowEmpty80-16             3139            383714 ns/op
+// ...
+// BenchmarkFlowEmpty7-16            636631              1779 ns/op
+// BenchmarkFlowEmpty80-16             2930            411004 ns/op
 func BenchmarkFlowEmpty7(b *testing.B) {
 	g := MakeGrid(7, 7)
 	for b.Loop() {
 		NewFlow(g, 3, 3)
 	}
 }
-func BenchmarkFlowEmpty63(b *testing.B) {
-	g := MakeGrid(63, 63)
+func BenchmarkFlowEmpty80(b *testing.B) {
+	g := MakeGrid(80, 80)
 	for b.Loop() {
 		NewFlow(g, 23, 23)
 	}

@@ -100,6 +100,9 @@ func (is *istag) Load(eng *vu.Engine) error {
 	return nil
 }
 
+// Loaded is called when asset loading is complete.
+func (is *istag) Loaded(eng *vu.Engine) {}
+
 // Resize is called by the engine when the window size changes.
 func (is *istag) Resize(windowLeft, windowTop int32, windowWidth, windowHeight uint32) {
 	// keep these updated for ray picking.

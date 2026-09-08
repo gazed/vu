@@ -101,6 +101,9 @@ func (ps *pstag) Load(eng *vu.Engine) error {
 	return nil
 }
 
+// Loaded is called when asset loading is complete.
+func (ps *pstag) Loaded(eng *vu.Engine) {}
+
 // FrameUpdate is the pre render frame engine callback
 func (ps *pstag) FrameUpdate(eng *vu.Engine, in *vu.Input, delta time.Duration, interpolate float64) {
 

@@ -68,8 +68,8 @@ func TestPathing(t *testing.T) {
 //   - BenchmarkAStarMediumEightWay-16            12343             97505 ns/op
 //
 // Benchmarking takeaways:
-//   - larger grids are slower - so reduce grid size or keep searches localized,
-//     ie: not one corner of the grid to another.
+//   - larger grids are slower - so reduce grid size or keep searches
+//     localized, ie: not one corner of the grid to another.
 //   - FourWay is faster than EightWay.
 func BenchmarkAStarSmallEightWay(b *testing.B) {
 	start, goal := Pos{2, 0}, Pos{2, 4}
@@ -95,14 +95,14 @@ func BenchmarkAStarMediumEightWay(b *testing.B) {
 	}
 }
 
-var smallGrid = Grid{
+var smallGrid = Grid{ // 5x5
 	{1, 1, 0, 1, 1},
 	{1, 0, 0, 0, 1},
 	{0, 0, 1, 0, 0},
 	{1, 0, 0, 0, 1},
 	{1, 1, 0, 1, 1},
 }
-var mediumGrid = Grid{
+var mediumGrid = Grid{ // 20x20
 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0},
 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0},
 	{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0},

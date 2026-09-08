@@ -97,6 +97,9 @@ func (ff *fftag) Load(eng *vu.Engine) error {
 	return nil
 }
 
+// Loaded is called when asset loading is complete.
+func (ff *fftag) Loaded(eng *vu.Engine) {}
+
 // FrameUpdate is the pre render frame engine callback
 func (ff *fftag) FrameUpdate(eng *vu.Engine, in *vu.Input, delta time.Duration, interpolate float64) {
 	// react to one time press events.
@@ -145,8 +148,19 @@ func (ff *fftag) resetLocations() {
 	ff.goal.SetAt(float64(goalx), float64(goaly), 0)
 
 	// create the flow field based on the given goal.
-	ff.flow = grid.NewFlow(ff.grid, goaly, goalx) // grid flow field for the given plan.
-	// ff.flow.Dump()
+	ff.flow = &grid.Flow{}                         // get a flow field...
+	ff.flow.Update(ff.grid, goaly, goalx, ff.cost) // ...and update based on grid.
+	// ff.flow.Dump() // used to visualize and debug a flow map
+}
+
+// The movement cost passed into the flow map Update.
+// grid.MaxFlowSize means impassable.
+func (ff *fftag) cost(y, x uint) int {
+	switch ff.grid[y][x] {
+	case grid.EMPTY:
+		return 1 // traversable area.
+	}
+	return grid.MaxFlowSize // walls are impassable.
 }
 
 // =============================================================================

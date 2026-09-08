@@ -3,9 +3,10 @@
 
 package grid
 
-// flow is based mainly on continuum crowds [Treuille 2006]
+// flow.go is based mainly on continuum crowds [Treuille 2006]
 
 import (
+	"fmt"
 	"math"
 	"slices"
 )
@@ -19,35 +20,33 @@ type Flow struct {
 	grid       Grid    // base map with impassable and avoidance areas.
 	costmap    [][]int // holds the cost to the goal for each cell.
 	flowmap    [][]int // direction to goal for each cell.
-	neighbours []int   // scratch for calculating valid neighbours.
 	candidates []uint  // map crawl candidates. For creating costmap.
 }
 
 const (
-	// maxFlowSize also means impassable, implying that flow map sizes are
+	// MaxFlowSize also means impassable, implying that flow map sizes are
 	// less than 512x512. Flow maps should be limited to 100x100 or smaller
 	// for performance reasons.
-	maxFlowSize = math.MaxUint8
+	MaxFlowSize = math.MaxUint8
 )
 
-// NewFlow creates a flow map towards the given goal using the plan
-// as the cost map. Note that using MaxUint8 to mean impassable implies
-// flow map sizes less than 512x512. Flow maps really should be limited
-// to 100x100 or smaller.
-func NewFlow(g Grid, goalRow, goalCol uint) *Flow {
-	f := &Flow{}
-	c, r := g.Size()
-	f.cols, f.rows = int(c), int(r)
-	f.grid = g
-	f.flowmap = make([][]int, f.rows)
-	f.costmap = make([][]int, f.rows)
-	for y := range f.flowmap {
-		f.flowmap[y] = make([]int, f.cols)
-		f.costmap[y] = make([]int, f.cols)
+// Update the existing flow map if the grid size matches the current
+// flow map size. Otherwise a new flow map is allocated to match
+// the given grid.
+func (f *Flow) Update(g Grid, goalRow, goalCol uint, costs func(row, col uint) (cost int)) *Flow {
+	r, c := g.Size()
+	if f.cols != int(c) || f.rows != int(r) || len(f.flowmap) != int(r) {
+		f.cols, f.rows = int(c), int(r)
+		f.flowmap = make([][]int, f.rows)
+		f.costmap = make([][]int, f.rows)
+		for x := range f.flowmap {
+			f.flowmap[x] = make([]int, f.cols)
+			f.costmap[x] = make([]int, f.cols)
+		}
 	}
-	f.neighbours = make([]int, 8)     // scratch: max neighbours is 8.
-	f.createCostmap(goalRow, goalCol) // create goal map from cost map.
-	f.createFlowmap(goalRow, goalCol) // create flow map from goal map.
+	f.grid = g
+	f.createCostmap(goalRow, goalCol, costs) // create goal map from cost map.
+	f.createFlowmap(goalRow, goalCol)        // create flow map from goal map.
 	return f
 }
 
@@ -86,22 +85,28 @@ func (f *Flow) Next(row, col int) (nx, ny int) {
 		return -1, +0 // left
 	case nw:
 		return -1, -1 // up left
-	case maxFlowSize:
+	case MaxFlowSize:
 		return 9, 9 // Invalid.
 	}
 	return 0, 0 // reached the goal.
 }
 
-// createCostmap creates the goal map from the grid (cost map).
+// createCostmap creates the cost map from the grid.
 // This spreads out from the goalnode until each reachable node
 // has been processed.
-func (f *Flow) createCostmap(goalRow, goalCol uint) {
+func (f *Flow) createCostmap(goalRow, goalCol uint, costs func(row, col uint) (cost int)) {
+	directNeighbours := []int{ // x:y neighbour directions.
+		+0, -1, // north
+		+1, +0, // east
+		+0, +1, // south
+		-1, +0, // west
+	}
 
 	// reset all node costs to a large values.
 	for y, row := range f.costmap {
 		for x := range row {
-			f.costmap[y][x] = maxFlowSize
-			f.flowmap[y][x] = maxFlowSize
+			f.costmap[y][x] = MaxFlowSize
+			f.flowmap[y][x] = MaxFlowSize
 		}
 	}
 
@@ -119,22 +124,15 @@ func (f *Flow) createCostmap(goalRow, goalCol uint) {
 		y, x := f.grid.Indices(candidate)
 
 		// process the candidates immediate neighbours ignoring diagonals.
-		for _, dir := range f.directNeighbours(int(y), int(x)) {
-			endNodeCost := f.costmap[y][x]
-			nx, ny := x, y
-			switch dir {
-			case north:
-				ny = y - 1
-			case east:
-				nx = x + 1
-			case south:
-				ny = y + 1
-			case west:
-				nx = x - 1
+		for i := 0; i < len(directNeighbours); i += 2 {
+			nx, ny := x+uint(directNeighbours[i]), y+uint(directNeighbours[i+1])
+			if !f.grid.In(ny, nx) {
+				continue // invalid grid location.
 			}
+			endNodeCost := f.costmap[y][x]
 
 			// check and update the cost for each neighbour.
-			endNodeCost += f.cost(ny, nx)
+			endNodeCost += costs(ny, nx)
 			if endNodeCost < f.costmap[ny][nx] {
 				neighbourID := f.grid.Index(ny, nx)
 
@@ -162,12 +160,12 @@ func (f *Flow) createFlowmap(goalRow, goalCol uint) {
 	}
 	for y, row := range f.costmap {
 		for x := range row {
-			costToGoal := maxFlowSize
-			leastCost := maxFlowSize
+			costToGoal := MaxFlowSize
+			leastCost := MaxFlowSize
 
 			// ignore costmap spots that are impassable
-			if f.costmap[y][x] == maxFlowSize {
-				f.flowmap[y][x] = maxFlowSize
+			if f.costmap[y][x] == MaxFlowSize {
+				f.flowmap[y][x] = MaxFlowSize
 				continue
 			}
 
@@ -192,33 +190,6 @@ func (f *Flow) createFlowmap(goalRow, goalCol uint) {
 	f.flowmap[goalRow][goalCol] = goal
 }
 
-// Find the N,S,E,W neighbours. Relies on f.neighbours scratch variable.
-// Returns the direction of the valid neighbour.
-func (f *Flow) directNeighbours(y, x int) []int {
-	f.neighbours = f.neighbours[:0] // reset while preserving memory.
-	if y+1 < f.rows {
-		f.neighbours = append(f.neighbours, south)
-	}
-	if x+1 < f.cols {
-		f.neighbours = append(f.neighbours, east)
-	}
-	if y-1 >= 0 {
-		f.neighbours = append(f.neighbours, north)
-	}
-	if x-1 >= 0 {
-		f.neighbours = append(f.neighbours, west)
-	}
-	return f.neighbours
-}
-
-// The cost for a plan is very high for walls and 1 for open areas.
-func (f *Flow) cost(y, x uint) int {
-	if f.grid[y][x] == EMPTY {
-		return 1 // traversable area.
-	}
-	return maxFlowSize // wall.
-}
-
 // Dump the flowmap where 0,0 is the top left corner.
 func (f *Flow) Dump() {
 	for y := range f.rows {
@@ -226,28 +197,28 @@ func (f *Flow) Dump() {
 			dir := f.flowmap[y][x]
 			switch dir {
 			case north:
-				print("↑")
+				fmt.Print("↑")
 			case ne:
-				print("↗")
+				fmt.Print("↗")
 			case east:
-				print("→")
+				fmt.Print("→")
 			case se:
-				print("↘")
+				fmt.Print("↘")
 			case south:
-				print("↓")
+				fmt.Print("↓")
 			case sw:
-				print("↙")
+				fmt.Print("↙")
 			case west:
-				print("←")
+				fmt.Print("←")
 			case nw:
-				print("↖")
-			case maxFlowSize:
-				print("X") // marks impassable areas:
+				fmt.Print("↖")
+			case MaxFlowSize:
+				fmt.Print("X") // marks impassable areas:
 			default:
-				print("o") // marks the goal.
+				fmt.Print("o") // marks the goal.
 			}
 		}
-		println()
+		fmt.Println()
 	}
-	println()
+	fmt.Println()
 }

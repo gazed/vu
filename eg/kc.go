@@ -80,6 +80,9 @@ func (kc *kctag) Load(eng *vu.Engine) error {
 	return nil
 }
 
+// Loaded is called when asset loading is complete.
+func (kc *kctag) Loaded(eng *vu.Engine) {}
+
 // FrameUpdate is the pre render frame engine callback
 func (kc *kctag) FrameUpdate(eng *vu.Engine, in *vu.Input, delta time.Duration, interpolate float64) {
 	// react to one time press events.

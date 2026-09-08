@@ -74,7 +74,7 @@ func MakeOffsetGrid(g Grid, fillEdges bool) (ogrid OffsetGrid) {
 	}
 
 	// initialize offset-grid to overlap the given grid.
-	cols, rows := len(g), len(g[0])
+	rows, cols := len(g), len(g[0])
 	ogrid = make([][]uint8, rows+1)
 	for i := range ogrid {
 		ogrid[i] = make([]uint8, cols+1)
@@ -124,6 +124,16 @@ func setTile(tile, quad uint8, on bool) uint8 {
 		return tile | quad // set tile quad bit
 	}
 	return tile &^ quad // clear tile quad bit
+}
+
+// Size returns the number of rows and columns in the offset grid.
+// 0,0 is returned for invalid grids.
+// Expecting all rows have the same number of columns.
+func (g OffsetGrid) Size() (rows, cols uint) {
+	if len(g) == 0 {
+		return 0, 0 // invalid grid.
+	}
+	return uint(len(g)), uint(len(g[0])) // invalid if columns == 0
 }
 
 // Dump displays the offset-tile grid using the provided ascii tile blocks,

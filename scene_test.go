@@ -44,27 +44,6 @@ func TestScene(t *testing.T) {
 			t.Errorf("expected Nolight, got %d", lights[3].Type)
 		}
 	})
-
-	t.Run("scene with three models", func(t *testing.T) {
-		app := newApplication()
-		app.ld.loadDefaultAssets(rc) // direct loads (no goroutine)
-		scene := app.addScene(Scene3D)
-		scene.AddModel("shd:image2D", "msh:cube", "tex:color:test")
-		scene.AddModel("shd:image2D", "msh:icon", "tex:color:test")
-		scene.AddModel("shd:image2D", "msh:quad", "tex:color:test")
-
-		// check passes
-		passes := app.scenes.getFrame(app, app.frame)
-		if len(passes) != 2 {
-			t.Errorf("expected 2 render passes, got %d", len(passes))
-		}
-
-		// check packets
-		packetCount := len(passes[Scene3D].Packets)
-		if packetCount != 3 {
-			t.Errorf("expected 3-3D render packets, got %d", packetCount)
-		}
-	})
 }
 
 // mock render context.

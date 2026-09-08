@@ -26,6 +26,7 @@ func TestGrid(t *testing.T) {
 			t.Errorf("expected empty grid")
 		}
 	})
+
 	t.Run("solid grid", func(t *testing.T) {
 		g := MakeGrid(3, 5)
 		g.Fill(SOLID)
@@ -38,6 +39,7 @@ func TestGrid(t *testing.T) {
 			t.Errorf("expected solid grid")
 		}
 	})
+
 	t.Run("grid Index", func(t *testing.T) {
 		g := MakeGrid(3, 3)
 		if got := g.Index(0, 0); got != 0 {
@@ -59,6 +61,7 @@ func TestGrid(t *testing.T) {
 			t.Errorf("expected 2,2 got %d:%d", r, c)
 		}
 	})
+
 	t.Run("dump grid", func(t *testing.T) {
 		g := Grid{
 			{1, 1, 0, 1, 1},

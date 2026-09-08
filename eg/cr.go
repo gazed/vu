@@ -93,6 +93,9 @@ func (cr *crtag) Load(eng *vu.Engine) error {
 	return nil
 }
 
+// Loaded is called when asset loading is complete.
+func (cr *crtag) Loaded(eng *vu.Engine) {}
+
 // FrameUpdate is the pre render frame engine callback
 func (cr *crtag) FrameUpdate(eng *vu.Engine, in *vu.Input, delta time.Duration, interpolate float64) {
 	cam := cr.scene.Cam()

@@ -71,7 +71,7 @@ func (g Grid) Index(row, col uint) uint {
 	return math.MaxUint // invalid - developer error to get here.
 }
 
-// Indices returns the grid indices from the given single index.
+// Indices returns the grid indices from the given index.
 func (g Grid) Indices(index uint) (row, col uint) {
 	_, cols := g.Size()
 	row = index / cols // integer division
@@ -110,7 +110,7 @@ func (g Grid) Set(r, c uint, val uint16) {
 }
 
 // SetPositions sets all the grid elements identified by positions
-// to the given value.  Invalid positions are ignored.
+// to the given value. Invalid positions are ignored.
 func (g Grid) SetPositions(positions []Pos, val uint16) {
 	for _, p := range positions {
 		if g.In(p.R, p.C) {

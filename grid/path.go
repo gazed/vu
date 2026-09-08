@@ -176,7 +176,6 @@ func (h *priorityQueue) Pop() interface{} {
 }
 
 // =============================================================================
-
 // line returns a line by Bresenham's algorithm. Expects uint grid positions.
 // Returns a slice of grid positions from point:0 to point:1.
 // from: https://rosettacode.org/wiki/Bitmap/Bresenham%27s_line_algorithm#Go

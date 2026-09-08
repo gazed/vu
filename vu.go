@@ -146,16 +146,18 @@ type Engine struct {
 	elapsedTime    time.Duration // accumulate time to trigger timesteps
 }
 
-// Loader is responsible for creating the initial application objects.
-// The loader is implemented by the user app and passed to eng.Run().
-// It is called once on startup.
+// Loader is responsible for creating the initial application assets.
+// The application must implement Loader.
+// The engine calls Load once on startup.
 type Loader interface {
-	// Load allows applications to change state prior to the next render.
-	// Update is called each game loop update (many times a second) while the
-	// game is running.
-	//    eng : the game engine.
+	// Load allows applications to load assets prior to the update loop.
+	// Assets are loaded asynchronously.
 	// Returning an error will stop the engine.
 	Load(eng *Engine) error
+
+	// Loaded is used to notify each time assets have finished loading.
+	// ie: when the loader has run out of assets to load.
+	Loaded(eng *Engine)
 }
 
 // Updater is responsible for updating application state each render frame.
@@ -285,7 +287,10 @@ func (eng *Engine) runLoop() (running bool) {
 	}
 
 	// check for any newly created assets.
-	eng.app.ld.loadAssets(eng.rc, eng.ac)
+	created := eng.app.ld.loadAssets(eng.rc, eng.ac)
+	if created > 0 && len(eng.app.ld.requests) == 0 {
+		eng.app.loader.Loaded(eng) // finished loading all outstanding assets.
+	}
 
 	// FUTURE: advance model animations by elapsed time, not at fixed rate like physics.
 	// Animation data expects to be played back at a particular frame rate.
