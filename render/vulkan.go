@@ -1408,7 +1408,7 @@ func (vr *vulkanRenderer) findMemoryType(filter uint32, memFlags vk.MemoryProper
 	memProps := vk.GetPhysicalDeviceMemoryProperties(vr.physicalDevice)
 	for i := uint32(0); i < memProps.MemoryTypeCount; i++ {
 		flagsMatch := memProps.MemoryTypes[i].PropertyFlags&memFlags == memFlags
-		if (filter&1<<i != 0) && flagsMatch {
+		if filter&(1<<i) != 0 && flagsMatch {
 			return i, nil
 		}
 	}
